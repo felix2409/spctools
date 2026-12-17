@@ -1,0 +1,605 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Hitung Spot Foil / UV • SPC Tools</title>
+
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/utif@3.1.0/UTIF.js"></script>
+
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Segoe UI", "Inter", system-ui, -apple-system, Arial, sans-serif;
+      background: linear-gradient(135deg, #f6f9ff, #ffffff);
+      color: #0f172a;
+      min-height: 100vh;
+    }
+    .wrap { max-width: 1200px; margin: 0 auto; padding: 18px 18px 40px; }
+
+    /* HERO HEADER — mengikuti gaya MACRO COREL.html */
+    .hero {
+      background: linear-gradient(180deg, #1e3a5f, #122946);
+      color: #fff;
+      border-radius: 18px;
+      padding: 18px 18px 16px;
+      box-shadow: 0 14px 28px rgba(0,0,0,.12);
+    }
+    .hero-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+    .hero h1 {
+      margin: 0 0 6px;
+      font-size: 1.25rem;
+      letter-spacing: .2px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .hero p {
+      margin: 0;
+      opacity: .9;
+      line-height: 1.45;
+      font-size: .95rem;
+      max-width: 780px;
+    }
+
+    /* MAIN CARD */
+    .card {
+      margin-top: 14px;
+      background: #fff;
+      border: 1px solid #e5e7eb;
+      border-radius: 16px;
+      box-shadow: 0 10px 20px rgba(0,0,0,.05);
+      overflow: hidden;
+    }
+    .card-top {
+      padding: 12px 16px;
+      border-bottom: 1px solid #eef2f7;
+      font-weight: 800;
+      color: #1e3a5f;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: linear-gradient(180deg, #ffffff, #fbfdff);
+    }
+    .card-body { padding: 16px; }
+
+    /* DROPZONE */
+    .dropzone {
+      display: block;
+      background: #f8fafc;
+      border: 2px dashed #cbd5e1;
+      border-radius: 14px;
+      padding: 26px 18px;
+      text-align: center;
+      cursor: pointer;
+      transition: .15s;
+    }
+    .dropzone:hover, .dropzone.dragover {
+      background: #eef6ff;
+      border-color: #1e3a5f;
+    }
+    .dropzone .icon-wrap {
+      width: 48px;
+      height: 48px;
+      margin: 0 auto 10px;
+      border-radius: 12px;
+      background: #eaf1ff;
+      color: #1e3a5f;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.35rem;
+    }
+    .dropzone p {
+      margin: 0 0 4px;
+      font-weight: 800;
+      font-size: 1rem;
+      color: #0f172a;
+    }
+    .dropzone span { font-size: .88rem; color: #64748b; }
+    input[type="file"] { display: none; }
+
+    /* CONTROL BARS */
+    .size-bar {
+      margin-top: 14px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: #f8fafc;
+      border: 1px solid #e5e7eb;
+      padding: 12px 14px;
+      border-radius: 12px;
+      font-size: .92rem;
+    }
+    .size-inputs { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .size-inputs input[type="number"] {
+      width: 82px;
+      background: #fff;
+      color: #0f172a;
+      border: 1px solid #cbd5e1;
+      padding: 7px 10px;
+      border-radius: 8px;
+      font-weight: 700;
+      text-align: center;
+      font-size: .92rem;
+    }
+    .size-inputs input[type="number"]:focus {
+      outline: none;
+      border-color: #1e3a5f;
+      box-shadow: 0 0 0 3px rgba(30,58,95,.12);
+    }
+    .size-inputs input:disabled {
+      background: #f1f5f9;
+      color: #475569;
+      cursor: not-allowed;
+    }
+
+    .page-bar {
+      margin-top: 12px;
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      background: #f8fafc;
+      border: 1px solid #e5e7eb;
+      padding: 10px 14px;
+      border-radius: 12px;
+      font-size: .9rem;
+      font-weight: 700;
+      color: #1e3a5f;
+    }
+    .page-controls { display: flex; align-items: center; gap: 8px; }
+    button.btn-nav {
+      background: #1e3a5f;
+      color: #fff;
+      border: none;
+      padding: 7px 12px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 700;
+      font-size: .85rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: .15s;
+    }
+    button.btn-nav:hover:not(:disabled) { background: #2d5b8a; }
+    button.btn-nav:disabled { opacity: .4; cursor: not-allowed; }
+
+    /* RESULT BAR */
+    .result-bar {
+      margin-top: 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 14px;
+      background: linear-gradient(90deg, #f0f6ff, #f8fafc);
+      border: 1px solid #cfe0ff;
+      border-left: 6px solid #1e3a5f;
+      padding: 16px 20px;
+      border-radius: 14px;
+    }
+    .result-meta { display: flex; flex-direction: column; gap: 6px; }
+    .pill {
+      font-size: .8rem;
+      font-weight: 800;
+      padding: 4px 12px;
+      border-radius: 999px;
+      background: #eaf1ff;
+      border: 1px solid #cfe0ff;
+      color: #1e3a5f;
+      width: fit-content;
+    }
+    .pixel-detail { font-size: .88rem; color: #475569; }
+    .area-output-wrap { text-align: right; }
+    .area-big {
+      font-size: 2.3rem;
+      font-weight: 900;
+      color: #1e3a5f;
+      letter-spacing: -.5px;
+      line-height: 1.1;
+      white-space: nowrap;
+    }
+    .pct-sub {
+      font-size: .88rem;
+      font-weight: 700;
+      color: #64748b;
+      margin-top: 4px;
+    }
+
+    /* PREVIEW GRID */
+    .preview-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+    @media (max-width: 780px) { .preview-grid { grid-template-columns: 1fr; } }
+    .canvas-box {
+      background: #0b1220;
+      border: 1px solid #e5e7eb;
+      border-radius: 14px;
+      padding: 12px;
+      text-align: center;
+    }
+    .canvas-box p {
+      margin: 0 0 10px;
+      font-size: .85rem;
+      font-weight: 700;
+      color: #e2e8f0;
+    }
+    canvas {
+      max-width: 100%;
+      max-height: 440px;
+      width: auto;
+      height: auto;
+      display: block;
+      margin: 0 auto;
+      border-radius: 6px;
+      background: #1e293b;
+    }
+
+    .footer {
+      text-align: center;
+      margin-top: 20px;
+      color: #64748b;
+      font-size: .85rem;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="hero">
+      <div class="hero-top">
+        <div>
+          <h1><i class="fa-solid fa-sparkles"></i> Hitung Luas Spot Foil / UV (cm²)</h1>
+          <p>Deteksi otomatis luas area masking dari file PDF, TIFF (.tif/.tiff), maupun gambar (PNG, JPG, WEBP) untuk kebutuhan kalkulasi produksi.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-top">
+        <i class="fa-solid fa-upload"></i> Upload File Masking
+      </div>
+      <div class="card-body">
+        <label class="dropzone" id="dropzone" for="fileInput">
+          <div class="icon-wrap"><i class="fa-solid fa-cloud-arrow-up"></i></div>
+          <p>Klik pilih file PDF / TIFF / Gambar, Drag &amp; Drop, atau Paste (Ctrl+V)</p>
+          <span>PDF &amp; TIFF (dengan DPI) otomatis membaca ukuran fisik • Gambar mengikuti ukuran cm di bawah</span>
+          <input type="file" id="fileInput" accept="application/pdf,image/*,.tif,.tiff">
+        </label>
+
+        <div class="size-bar">
+          <span id="sizeSourceLabel" style="color:#1e3a5f"><strong>Ukuran Bidang Cetak (cm):</strong></span>
+          <div class="size-inputs">
+            <input type="number" id="widthCm" value="32" step="0.1" min="0.1">
+            <span>×</span>
+            <input type="number" id="heightCm" value="48" step="0.1" min="0.1">
+            <span>cm</span>
+            <span id="totalAreaBadge" style="color:#64748b; margin-left:6px; font-weight:600;">(Total: 1.536,00 cm²)</span>
+          </div>
+        </div>
+
+        <div class="page-bar" id="pageBar">
+          <span id="pdfPageLabel">Halaman 1 dari 1</span>
+          <div class="page-controls">
+            <button id="prevPage" class="btn-nav" type="button"><i class="fa-solid fa-chevron-left"></i> Sebelumnya</button>
+            <button id="nextPage" class="btn-nav" type="button">Berikutnya <i class="fa-solid fa-chevron-right"></i></button>
+          </div>
+        </div>
+
+        <div class="result-bar">
+          <div class="result-meta">
+            <span class="pill" id="detectedMode">Menunggu file masking...</span>
+            <div class="pixel-detail" id="pixelInfo">Luas area spot &amp; detail piksel akan tampil di sini</div>
+          </div>
+          <div class="area-output-wrap">
+            <div class="area-big" id="cm2Output">0,00 cm²</div>
+            <div class="pct-sub" id="pctSub">Rasio area: 0,00%</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-top">
+        <i class="fa-solid fa-eye"></i> Preview Deteksi Piksel
+      </div>
+      <div class="card-body">
+        <div class="preview-grid">
+          <div class="canvas-box">
+            <p>File Masking Asli</p>
+            <canvas id="origCanvas"></canvas>
+          </div>
+          <div class="canvas-box">
+            <p>Area Terhitung Spot (Biru Terang)</p>
+            <canvas id="debugCanvas"></canvas>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="footer">© 2026 Spectrum Digital Printing • SPC Tools</div>
+  </div>
+
+  <script>
+    pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+
+    const fileInput = document.getElementById('fileInput');
+    const dropzone = document.getElementById('dropzone');
+    const widthCmInput = document.getElementById('widthCm');
+    const heightCmInput = document.getElementById('heightCm');
+    const sizeSourceLabel = document.getElementById('sizeSourceLabel');
+    const totalAreaBadge = document.getElementById('totalAreaBadge');
+
+    const pageBar = document.getElementById('pageBar');
+    const pdfPageLabel = document.getElementById('pdfPageLabel');
+    const prevPageBtn = document.getElementById('prevPage');
+    const nextPageBtn = document.getElementById('nextPage');
+
+    const detectedMode = document.getElementById('detectedMode');
+    const pixelInfo = document.getElementById('pixelInfo');
+    const cm2Output = document.getElementById('cm2Output');
+    const pctSub = document.getElementById('pctSub');
+    const origCanvas = document.getElementById('origCanvas');
+    const debugCanvas = document.getElementById('debugCanvas');
+
+    const origCtx = origCanvas.getContext('2d', { willReadFrequently: true, colorSpace: 'srgb' });
+    const debugCtx = debugCanvas.getContext('2d', { willReadFrequently: true, colorSpace: 'srgb' });
+
+    const NOISE_TOLERANCE = 12;
+    let pdfDoc = null;
+    let currentPage = 1;
+    let lastRatio = 0;
+
+    function updateAreaDisplay() {
+      const wCm = parseFloat(widthCmInput.value) || 0;
+      const hCm = parseFloat(heightCmInput.value) || 0;
+      const totalCm2 = wCm * hCm;
+      const spotCm2 = lastRatio * totalCm2;
+
+      totalAreaBadge.textContent = `(Total: ${totalCm2.toLocaleString('id-ID', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} cm²)`;
+      cm2Output.textContent = `${spotCm2.toLocaleString('id-ID', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} cm²`;
+      pctSub.textContent = `Rasio area: ${(lastRatio * 100).toLocaleString('id-ID', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}%`;
+    }
+
+    [widthCmInput, heightCmInput].forEach(inp => inp.addEventListener('input', updateAreaDisplay));
+
+    function handleFile(file) {
+      if (!file) return;
+      const name = file.name.toLowerCase();
+
+      if (file.type === 'application/pdf' || name.endsWith('.pdf')) {
+        loadPDF(file);
+      } else if (file.type === 'image/tiff' || name.endsWith('.tif') || name.endsWith('.tiff')) {
+        loadTIFF(file);
+      } else if (file.type.startsWith('image/')) {
+        pdfDoc = null;
+        pageBar.style.display = 'none';
+        widthCmInput.disabled = false;
+        heightCmInput.disabled = false;
+        sizeSourceLabel.innerHTML = '<strong>Ukuran Bidang Cetak (cm):</strong>';
+
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          const img = new Image();
+          img.onload = () => {
+            origCanvas.width = img.naturalWidth;
+            origCanvas.height = img.naturalHeight;
+            origCtx.imageSmoothingEnabled = false;
+            origCtx.drawImage(img, 0, 0);
+            analyzeCanvas(img.naturalWidth, img.naturalHeight, 'Gambar');
+          };
+          img.src = e.target.result;
+        };
+        reader.readAsDataURL(file);
+      }
+    }
+
+    async function loadPDF(file) {
+      detectedMode.textContent = 'Memproses file PDF...';
+      const arrayBuffer = await file.arrayBuffer();
+      pdfDoc = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
+      currentPage = 1;
+      pageBar.style.display = pdfDoc.numPages > 1 ? 'flex' : 'none';
+      renderPDFPage(currentPage);
+    }
+
+    async function renderPDFPage(pageNum) {
+      if (!pdfDoc) return;
+      const page = await pdfDoc.getPage(pageNum);
+
+      const baseViewport = page.getViewport({ scale: 1.0 });
+      const maxDim = Math.max(baseViewport.width, baseViewport.height);
+      const scale = maxDim > 1500 ? 1.5 : 3.0;
+      const viewport = page.getViewport({ scale });
+
+      const w = Math.round(viewport.width);
+      const h = Math.round(viewport.height);
+
+      const pdfWidthCm = (baseViewport.width * 2.54) / 72;
+      const pdfHeightCm = (baseViewport.height * 2.54) / 72;
+      widthCmInput.value = pdfWidthCm.toFixed(2);
+      heightCmInput.value = pdfHeightCm.toFixed(2);
+      widthCmInput.disabled = true;
+      heightCmInput.disabled = true;
+      sizeSourceLabel.innerHTML = '<strong>Ukuran Asli PDF (Otomatis):</strong>';
+
+      origCanvas.width = w;
+      origCanvas.height = h;
+      origCtx.fillStyle = '#ffffff';
+      origCtx.fillRect(0, 0, w, h);
+
+      await page.render({ canvasContext: origCtx, viewport }).promise;
+
+      pdfPageLabel.textContent = `Halaman ${pageNum} dari ${pdfDoc.numPages}`;
+      prevPageBtn.disabled = pageNum <= 1;
+      nextPageBtn.disabled = pageNum >= pdfDoc.numPages;
+
+      analyzeCanvas(w, h, 'PDF');
+    }
+
+    async function loadTIFF(file) {
+      pdfDoc = null;
+      pageBar.style.display = 'none';
+      detectedMode.textContent = 'Memproses file TIFF...';
+
+      try {
+        const buffer = await file.arrayBuffer();
+        const ifds = UTIF.decode(buffer);
+        if (!ifds || !ifds.length) {
+          detectedMode.textContent = 'Gagal membaca file TIFF';
+          return;
+        }
+
+        const firstPage = ifds[0];
+        UTIF.decodeImage(buffer, firstPage);
+        const rgba = UTIF.toRGBA8(firstPage);
+        const w = firstPage.width;
+        const h = firstPage.height;
+
+        const getTagVal = (tag) => {
+          if (!tag) return null;
+          if (Array.isArray(tag)) return tag.length === 2 ? tag[0] / tag[1] : tag[0];
+          return tag;
+        };
+        const xRes = getTagVal(firstPage['t282']);
+        const yRes = getTagVal(firstPage['t283']);
+        const unit = getTagVal(firstPage['t296']) || 2; // 2 = inch, 3 = cm
+
+        if (xRes > 0 && yRes > 0) {
+          const wCm = unit === 3 ? (w / xRes) : (w / xRes) * 2.54;
+          const hCm = unit === 3 ? (h / yRes) : (h / yRes) * 2.54;
+          widthCmInput.value = wCm.toFixed(2);
+          heightCmInput.value = hCm.toFixed(2);
+        }
+
+        widthCmInput.disabled = false;
+        heightCmInput.disabled = false;
+        sizeSourceLabel.innerHTML = '<strong>Ukuran Bidang Cetak (cm):</strong>';
+
+        origCanvas.width = w;
+        origCanvas.height = h;
+        const imgData = new ImageData(new Uint8ClampedArray(rgba), w, h);
+        origCtx.putImageData(imgData, 0, 0);
+
+        analyzeCanvas(w, h, 'TIFF');
+      } catch (err) {
+        detectedMode.textContent = 'Error decode TIFF (coba ekspor ke PNG/PDF)';
+        console.error(err);
+      }
+    }
+
+    prevPageBtn.addEventListener('click', () => {
+      if (pdfDoc && currentPage > 1) renderPDFPage(--currentPage);
+    });
+    nextPageBtn.addEventListener('click', () => {
+      if (pdfDoc && currentPage < pdfDoc.numPages) renderPDFPage(++currentPage);
+    });
+
+    fileInput.addEventListener('change', (e) => handleFile(e.target.files[0]));
+
+    dropzone.addEventListener('dragover', (e) => {
+      e.preventDefault();
+      dropzone.classList.add('dragover');
+    });
+    dropzone.addEventListener('dragleave', () => dropzone.classList.remove('dragover'));
+    dropzone.addEventListener('drop', (e) => {
+      e.preventDefault();
+      dropzone.classList.remove('dragover');
+      handleFile(e.dataTransfer.files[0]);
+    });
+
+    window.addEventListener('paste', (e) => {
+      const items = e.clipboardData?.items;
+      if (!items) return;
+      for (const item of items) {
+        if (item.type.startsWith('image/') || item.type === 'application/pdf') {
+          handleFile(item.getAsFile());
+          break;
+        }
+      }
+    });
+
+    function detectBackgroundType(data, w, h) {
+      let transparentCount = 0, whiteCount = 0, blackCount = 0, borderSamples = 0;
+
+      const samplePixel = (x, y) => {
+        const idx = (y * w + x) * 4;
+        const r = data[idx], g = data[idx + 1], b = data[idx + 2], a = data[idx + 3];
+        borderSamples++;
+        if (a < 30) transparentCount++;
+        else if (r > 235 && g > 235 && b > 235) whiteCount++;
+        else if (r < 25 && g < 25 && b < 25) blackCount++;
+      };
+
+      for (let x = 0; x < w; x++) { samplePixel(x, 0); samplePixel(x, h - 1); }
+      for (let y = 1; y < h - 1; y++) { samplePixel(0, y); samplePixel(w - 1, y); }
+
+      if (transparentCount > borderSamples * 0.4) return 'alpha';
+      if (whiteCount >= blackCount) return 'white';
+      return 'black';
+    }
+
+    function analyzeCanvas(w, h, sourceLabel) {
+      const totalPixels = w * h;
+      debugCanvas.width = w;
+      debugCanvas.height = h;
+      debugCtx.imageSmoothingEnabled = false;
+
+      const src = origCtx.getImageData(0, 0, w, h).data;
+      const outImg = debugCtx.createImageData(w, h);
+      const dst = outImg.data;
+
+      const bgType = detectBackgroundType(src, w, h);
+
+      if (bgType === 'alpha') {
+        detectedMode.textContent = `${sourceLabel} • Background Transparan`;
+      } else if (bgType === 'white') {
+        detectedMode.textContent = `${sourceLabel} • Background Putih`;
+      } else {
+        detectedMode.textContent = `${sourceLabel} • Background Hitam`;
+      }
+
+      let spotPixels = 0;
+
+      for (let i = 0; i < src.length; i += 4) {
+        const r = src[i], g = src[i + 1], b = src[i + 2], a = src[i + 3];
+        let isSpot = false;
+
+        if (bgType === 'alpha') {
+          isSpot = a > NOISE_TOLERANCE;
+        } else if (bgType === 'white') {
+          isSpot = a > 30 && Math.min(r, g, b) < (255 - NOISE_TOLERANCE);
+        } else {
+          isSpot = a > 30 && Math.max(r, g, b) > NOISE_TOLERANCE;
+        }
+
+        if (isSpot) {
+          spotPixels++;
+          dst[i] = 56; dst[i + 1] = 189; dst[i + 2] = 248; dst[i + 3] = 255;
+        } else {
+          dst[i] = 15; dst[i + 1] = 23; dst[i + 2] = 42; dst[i + 3] = 255;
+        }
+      }
+
+      debugCtx.putImageData(outImg, 0, 0);
+
+      lastRatio = spotPixels / totalPixels;
+      updateAreaDisplay();
+      pixelInfo.textContent = `${spotPixels.toLocaleString('id-ID')} / ${totalPixels.toLocaleString('id-ID')} piksel (${w} × ${h} px)`;
+    }
+  </script>
+</body>
+</html>
