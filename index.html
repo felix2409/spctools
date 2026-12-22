@@ -1,3 +1,4 @@
+```html
 <!DOCTYPE html>
 <html lang="id">
 <head>
@@ -78,6 +79,39 @@
     nav a:hover { background: rgba(255,255,255,0.15); }
     nav a.active { background: #2e5c8f; }
 
+    /* Styling menu UPCOMING di sidebar */
+    nav .nav-divider {
+      height: 1px;
+      background: rgba(255, 255, 255, 0.14);
+      margin: 6px 0;
+    }
+
+    nav .nav-section-label {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 1.2px;
+      text-transform: uppercase;
+      color: #94a3b8;
+      padding: 2px 6px 0;
+    }
+
+    nav a.upcoming-link {
+      opacity: 0.75;
+      border: 1px dashed rgba(255, 255, 255, 0.25);
+    }
+
+    nav a.upcoming-link .badge-soon {
+      margin-left: auto;
+      font-size: 9px;
+      font-weight: 700;
+      text-transform: uppercase;
+      background: #f59e0b;
+      color: #1e293b;
+      padding: 2px 6px;
+      border-radius: 999px;
+      letter-spacing: 0.3px;
+    }
+
     .footer {
       font-size: 12px; color: #cbd5e1; text-align: center;
       margin-top: 10px;
@@ -113,6 +147,44 @@
       transform: none !important;
       transition: none !important;
       background: #fff;
+    }
+
+    /* Mode Preview / Upcoming (Opacity 50% & Non-interaktif) */
+    .frame-wrap.is-upcoming iframe {
+      opacity: 0.5 !important;
+      pointer-events: none;
+      user-select: none;
+    }
+
+    .upcoming-overlay {
+      display: none;
+      position: absolute;
+      inset: 0;
+      z-index: 10;
+      align-items: center;
+      justify-content: center;
+      pointer-events: all;
+      cursor: not-allowed;
+      background: rgba(15, 23, 42, 0.08);
+    }
+
+    .frame-wrap.is-upcoming .upcoming-overlay {
+      display: flex;
+    }
+
+    .upcoming-badge {
+      background: rgba(30, 58, 95, 0.92);
+      color: #fff;
+      padding: 12px 22px;
+      border-radius: 12px;
+      font-size: 14px;
+      font-weight: 600;
+      letter-spacing: 0.4px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.2);
     }
 
     @media(max-width:800px){
@@ -165,6 +237,13 @@
         <a href="#/nota" data-file="RINCIAN NOTA.html">
           <i class="fa-solid fa-receipt"></i> Rincian Nota
         </a>
+
+        <div class="nav-divider"></div>
+        <div class="nav-section-label">Upcoming</div>
+        <a href="#/labelnama" data-file="LABEL NAMA.html" data-upcoming="true" class="upcoming-link">
+          <i class="fa-solid fa-tags"></i> Label Nama
+          <span class="badge-soon">Soon</span>
+        </a>
       </nav>
 
       <div class="footer">© 2026 Spectrum Digital Printing</div>
@@ -178,8 +257,14 @@
         </button>
       </header>
 
-      <div class="frame-wrap">
+      <div class="frame-wrap" id="frameWrap">
         <iframe id="toolFrame"></iframe>
+        <div class="upcoming-overlay" aria-hidden="true">
+          <div class="upcoming-badge">
+            <i class="fa-solid fa-lock"></i>
+            <span>Fitur Segera Hadir (Preview Only)</span>
+          </div>
+        </div>
       </div>
     </div>
 
@@ -187,6 +272,7 @@
 
   <script>
     const frame = document.getElementById("toolFrame");
+    const frameWrap = document.getElementById("frameWrap");
     const links = document.querySelectorAll("nav a");
     const title = document.getElementById("pageTitle");
 
@@ -194,10 +280,15 @@
       links.forEach(a => a.classList.remove("active"));
       el.classList.add("active");
 
-      frame.src = file;
-      title.textContent = "SPC Tools — " + el.textContent.trim();
+      const isUpcoming = el.dataset.upcoming === "true";
+      frameWrap.classList.toggle("is-upcoming", isUpcoming);
 
-      localStorage.setItem("spc:last", file);
+      frame.src = file;
+      title.textContent = "SPC Tools — " + el.textContent.replace("Soon", "").trim() + (isUpcoming ? " (Preview)" : "");
+
+      if (!isUpcoming) {
+        localStorage.setItem("spc:last", file);
+      }
     }
 
     function reloadTool() {
@@ -233,3 +324,4 @@
   </script>
 </body>
 </html>
+```
