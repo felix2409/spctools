@@ -1,0 +1,1401 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Print Merge Label & Undangan — A3+ (32×48 cm) • SPC Tools</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            spc: {
+              DEFAULT: '#1e3a5f',
+              dark: '#122946',
+              hover: '#2d5b8a',
+              soft: '#eaf1ff',
+              border: '#cfe0ff'
+            }
+          },
+          fontFamily: {
+            sans: ['"Segoe UI"', 'Inter', '-apple-system', 'BlinkMacSystemFont', 'Roboto', 'sans-serif']
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    /* =========================================================================
+       VARIABEL LAYOUT FISIK & TIPOGRAFI
+       ========================================================================= */
+    :root {
+      --page-width: 320mm;
+      --page-height: 480mm;
+      --margin-top: 15mm;
+      --margin-right: 10mm;
+      --margin-bottom: 15mm;
+      --margin-left: 10mm;
+      --label-width: 64mm;
+      --label-height: 32mm;
+      --gap-x: 2mm;
+      --gap-y: 2mm;
+      --cols: 4;
+      --label-radius: 2mm;
+      --font-family: Arial, Helvetica, sans-serif;
+      --text-align: center;
+
+      --line1-size: 13pt;
+      --line1-weight: 700;
+      --line1-style: normal;
+      --line1-color: #000000;
+
+      --line2-size: 10pt;
+      --line2-weight: 400;
+      --line2-style: normal;
+      --line2-color: #1e293b;
+
+      --line3-size: 9.5pt;
+      --line3-weight: 400;
+      --line3-style: normal;
+      --line3-color: #334155;
+
+      --line-gap: 1.2mm;
+      --line-height: 1.2;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      background: linear-gradient(135deg, #f6f9ff, #ffffff);
+      color: #0f172a;
+      overflow-x: hidden;
+    }
+
+    /* Scrollbar rapi selaras tema terang SPC */
+    ::-webkit-scrollbar {
+      width: 7px;
+      height: 7px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #f1f5f9;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 4px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+
+    /* Tab aktif */
+    .tab-btn.active {
+      background-color: #ffffff;
+      color: #1e3a5f;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.12);
+      border-color: #cfe0ff;
+    }
+
+    /* Hero Header khas SPC Tools */
+    .spc-hero-header {
+      background: linear-gradient(180deg, #1e3a5f, #122946);
+      color: #ffffff;
+      box-shadow: 0 8px 20px rgba(18, 41, 70, 0.15);
+    }
+
+    /* =========================================================================
+       AREA PREVIEW & HALAMAN CETAK (FISIK cm/mm)
+       ========================================================================= */
+    .preview-stage {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 28px;
+      padding: 28px;
+      min-height: 100%;
+    }
+
+    .page-scale-wrapper {
+      transform-origin: top center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .page-badge {
+      font-size: 12px;
+      font-weight: 700;
+      color: #1e3a5f;
+      background: #eaf1ff;
+      border: 1px solid #cfe0ff;
+      padding: 4px 14px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+      user-select: none;
+      letter-spacing: 0.01em;
+      box-shadow: 0 2px 6px rgba(30, 58, 95, 0.08);
+    }
+
+    .sheet-page {
+      width: var(--page-width);
+      height: var(--page-height);
+      padding: var(--margin-top) var(--margin-right) var(--margin-bottom) var(--margin-left);
+      background-color: #ffffff;
+      box-shadow: 0 14px 36px rgba(15, 23, 42, 0.18), 0 0 0 1px rgba(30, 58, 95, 0.12);
+      position: relative;
+      display: grid;
+      grid-template-columns: repeat(var(--cols), var(--label-width));
+      grid-auto-rows: var(--label-height);
+      column-gap: var(--gap-x);
+      row-gap: var(--gap-y);
+      justify-content: center;
+      align-content: center;
+      overflow: hidden;
+      page-break-after: always;
+      break-after: page;
+    }
+
+    .sheet-page:last-child {
+      page-break-after: auto;
+      break-after: auto;
+    }
+
+    .label-cell {
+      width: var(--label-width);
+      height: var(--label-height);
+      padding: 1.5mm 2mm;
+      border: 0.75pt dashed #94a3b8;
+      border-radius: var(--label-radius);
+      background-color: #ffffff;
+      font-family: var(--font-family);
+      text-align: var(--text-align);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      gap: var(--line-gap);
+      overflow: hidden;
+      word-break: break-word;
+    }
+
+    .label-cell > div {
+      width: 100%;
+      text-align: var(--text-align);
+    }
+
+    .hide-preview-guides .label-cell {
+      border-color: transparent;
+    }
+
+    .label-line-1 {
+      font-size: var(--line1-size);
+      font-weight: var(--line1-weight);
+      font-style: var(--line1-style);
+      color: var(--line1-color);
+      line-height: var(--line-height);
+    }
+
+    .label-line-2 {
+      font-size: var(--line2-size);
+      font-weight: var(--line2-weight);
+      font-style: var(--line2-style);
+      color: var(--line2-color);
+      line-height: var(--line-height);
+    }
+
+    .label-line-3 {
+      font-size: var(--line3-size);
+      font-weight: var(--line3-weight);
+      font-style: var(--line3-style);
+      color: var(--line3-color);
+      line-height: var(--line-height);
+    }
+
+    .label-cell.empty-slot {
+      opacity: 0.35;
+    }
+
+    /* =========================================================================
+       MODE CETAK (@media print) - PRESISI 1:1
+       ========================================================================= */
+    @media print {
+      @page {
+        margin: 0;
+      }
+
+      html, body {
+        background: #ffffff !important;
+        color: #000000 !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        width: auto !important;
+        height: auto !important;
+        overflow: visible !important;
+      }
+
+      .no-print {
+        display: none !important;
+      }
+
+      .main-layout {
+        display: block !important;
+        height: auto !important;
+        overflow: visible !important;
+      }
+
+      .preview-viewport {
+        padding: 0 !important;
+        margin: 0 !important;
+        overflow: visible !important;
+        background: #ffffff !important;
+        display: block !important;
+      }
+
+      .preview-stage {
+        padding: 0 !important;
+        margin: 0 !important;
+        gap: 0 !important;
+        display: block !important;
+      }
+
+      .page-scale-wrapper {
+        transform: none !important;
+        width: auto !important;
+        height: auto !important;
+        margin: 0 !important;
+        display: block !important;
+      }
+
+      .sheet-page {
+        box-shadow: none !important;
+        margin: 0 !important;
+        border: none !important;
+        page-break-after: always;
+        break-after: page;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+
+      .sheet-page:last-child {
+        page-break-after: auto;
+        break-after: auto;
+      }
+
+      .label-cell.empty-slot {
+        border-color: transparent !important;
+      }
+
+      body.no-print-guides .label-cell {
+        border-color: transparent !important;
+      }
+
+      body.with-print-guides .label-cell {
+        border: 0.5pt dashed #64748b !important;
+      }
+    }
+  </style>
+  <!-- Aturan @page size dinamis -->
+  <style id="dynamic-print-style"></style>
+</head>
+<body class="h-screen flex flex-col text-slate-900 with-print-guides">
+
+  <!-- =====================================================================
+       HEADER ATAS GAYA SPC TOOLS (Disembunyikan saat cetak)
+       ===================================================================== -->
+  <header class="no-print spc-hero-header px-4 py-3 flex flex-wrap items-center justify-between gap-3 z-20 shrink-0">
+    <div class="flex items-center gap-3">
+      <div class="w-10 h-10 rounded-xl bg-white/15 border border-white/20 text-white flex items-center justify-center shadow-sm">
+        <i class="fa-solid fa-tags text-lg"></i>
+      </div>
+      <div>
+        <h1 class="text-sm sm:text-base font-bold text-white leading-tight tracking-wide">Print Merge Label &amp; Undangan</h1>
+        <p class="text-[11px] text-blue-100/90">Default A3+ (320 × 480 mm) • No. 103 (64 × 32 mm) • 4 × 13 = 52 pcs</p>
+      </div>
+    </div>
+
+    <!-- Statistik Cepat, Zoom & Cetak -->
+    <div class="flex items-center gap-2 sm:gap-3 flex-wrap">
+      <div class="hidden md:flex items-center gap-2.5 text-xs bg-white/10 border border-white/20 rounded-xl px-3 py-1.5 text-blue-50">
+        <span>Data: <strong id="statTotalTop" class="text-white">0</strong></span>
+        <span class="text-white/30">|</span>
+        <span>Per Hal: <strong id="statPerPageTop" class="text-white">52</strong></span>
+        <span class="text-white/30">|</span>
+        <span>Grid: <strong id="statGridTop" class="text-emerald-300">4×13</strong></span>
+        <span class="text-white/30">|</span>
+        <span>Halaman: <strong id="statPagesTop" class="text-amber-300">0</strong></span>
+      </div>
+
+      <!-- Kontrol Zoom -->
+      <div class="flex items-center gap-1 bg-white/10 border border-white/20 rounded-xl p-1">
+        <button id="btnZoomOut" type="button" title="Perkecil" class="w-7 h-7 rounded-lg hover:bg-white/20 flex items-center justify-center text-white font-bold transition cursor-pointer">-</button>
+        <input id="zoomSlider" type="range" min="15" max="150" value="40" class="w-16 sm:w-24 accent-amber-400 cursor-pointer" />
+        <button id="btnZoomIn" type="button" title="Perbesar" class="w-7 h-7 rounded-lg hover:bg-white/20 flex items-center justify-center text-white font-bold transition cursor-pointer">+</button>
+        <span id="zoomLabel" class="text-xs font-semibold text-white w-10 text-center">40%</span>
+        <button id="btnZoom100" type="button" title="Zoom 100%" class="px-2 h-7 text-[11px] font-semibold bg-white/15 border border-white/25 text-white rounded-lg hover:bg-white/25 transition cursor-pointer">100%</button>
+        <button id="btnZoomFit" type="button" title="Sesuaikan lebar layar" class="px-2 h-7 text-[11px] font-semibold bg-white text-spc rounded-lg hover:bg-blue-50 transition cursor-pointer">Fit</button>
+      </div>
+
+      <!-- Tombol Cetak -->
+      <button id="btnPrint" type="button" class="flex items-center gap-1.5 bg-white hover:bg-blue-50 active:scale-[0.98] text-spc text-xs sm:text-sm font-bold px-4 py-2 rounded-xl shadow-md transition cursor-pointer">
+        <i class="fa-solid fa-print"></i>
+        Cetak / Simpan PDF
+      </button>
+    </div>
+  </header>
+
+  <!-- =====================================================================
+       LAYOUT UTAMA (Sidebar Kiri Putih + Area Preview Kanan Terang)
+       ===================================================================== -->
+  <div class="main-layout flex-1 flex flex-col lg:flex-row overflow-hidden">
+
+    <!-- SIDEBAR PENGATURAN -->
+    <aside class="no-print w-full lg:w-[390px] xl:w-[410px] bg-white border-b lg:border-b-0 lg:border-r border-slate-200 flex flex-col shrink-0 max-h-[50vh] lg:max-h-full overflow-hidden shadow-sm">
+
+      <!-- Tab Navigasi -->
+      <div class="p-2 bg-slate-50 border-b border-slate-200 grid grid-cols-3 gap-1.5 shrink-0">
+        <button type="button" data-tab="tab-data" class="tab-btn active border border-transparent text-xs font-bold py-2 px-2 rounded-xl transition flex items-center justify-center gap-1.5 cursor-pointer">
+          <i class="fa-solid fa-table"></i> Data
+        </button>
+        <button type="button" data-tab="tab-layout" class="tab-btn border border-transparent text-xs font-bold py-2 px-2 rounded-xl text-slate-500 hover:text-spc transition flex items-center justify-center gap-1.5 cursor-pointer">
+          <i class="fa-solid fa-ruler-combined"></i> Kertas &amp; Label
+        </button>
+        <button type="button" data-tab="tab-text" class="tab-btn border border-transparent text-xs font-bold py-2 px-2 rounded-xl text-slate-500 hover:text-spc transition flex items-center justify-center gap-1.5 cursor-pointer">
+          <i class="fa-solid fa-font"></i> Teks &amp; Font
+        </button>
+      </div>
+
+      <!-- Konten Tab Scrollable -->
+      <div class="flex-1 overflow-y-auto p-4 space-y-4">
+
+        <!-- ===============================================================
+             TAB 1: DATA & MAPPING KOLOM OTOMATIS
+             =============================================================== -->
+        <section id="tab-data" class="tab-panel space-y-3.5">
+          <div class="bg-spc-soft border border-spc-border rounded-xl p-3 text-xs text-spc leading-relaxed">
+            <strong><i class="fa-solid fa-lightbulb mr-1"></i>Tips Cepat:</strong> <em>Copy-paste</em> langsung blok sel dari Excel/Google Sheets atau upload file CSV. Atur posisi kolom pada bagian <strong>Pemetaan Kolom</strong> di bawah.
+          </div>
+
+          <!-- Pemisah Kolom -->
+          <div class="flex items-center justify-between gap-2">
+            <label for="delimiter" class="text-xs font-semibold text-slate-700">Pemisah Kolom:</label>
+            <select id="delimiter" class="text-xs border border-slate-300 rounded-lg px-2.5 py-1.5 bg-white text-slate-800 focus:outline-none focus:ring-2 focus:ring-spc/30 focus:border-spc">
+              <option value="tab">Tab (Otomatis dari Excel)</option>
+              <option value="semicolon" selected>Titik Koma (;)</option>
+              <option value="comma">Koma (,)</option>
+              <option value="pipe">Pipe (|)</option>
+            </select>
+          </div>
+
+          <!-- Textarea Input Data -->
+          <div>
+            <div class="flex items-center justify-between mb-1.5">
+              <label for="dataInput" class="text-xs font-semibold text-slate-700">Daftar Nama &amp; Keterangan</label>
+              <span id="dataBadge" class="text-[11px] font-bold bg-spc-soft border border-spc-border text-spc px-2 py-0.5 rounded-full">0 data</span>
+            </div>
+            <textarea id="dataInput" rows="7" spellcheck="false"
+              placeholder="No;Nama (Baris 1);Baris 2;Keterangan (Baris 3)&#10;1;Om Andriawan;;Di tempat"
+              class="w-full text-[11px] font-mono border border-slate-300 rounded-xl p-3 focus:outline-none focus:ring-2 focus:ring-spc/30 focus:border-spc resize-y leading-relaxed bg-slate-50 text-slate-800 placeholder-slate-400"></textarea>
+          </div>
+
+          <!-- Aksi Data -->
+          <div class="grid grid-cols-2 gap-2">
+            <button id="btnSampleData" type="button" class="text-xs font-bold py-2 px-3 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-spc transition cursor-pointer">
+              Isi Contoh Data
+            </button>
+            <button id="btnClearData" type="button" class="text-xs font-bold py-2 px-3 rounded-xl border border-red-200 bg-red-50 hover:bg-red-100 text-red-700 transition cursor-pointer">
+              Kosongkan Data
+            </button>
+          </div>
+
+          <!-- Upload CSV -->
+          <div class="border-2 border-dashed border-slate-300 hover:border-spc hover:bg-spc-soft/40 rounded-xl p-3 bg-slate-50 text-center transition">
+            <label for="csvFileInput" class="cursor-pointer block">
+              <span class="text-xs font-bold text-spc hover:underline"><i class="fa-solid fa-cloud-arrow-up mr-1"></i>Upload File CSV (.csv)</span>
+              <span class="block text-[10px] text-slate-500 mt-0.5">Otomatis mendeteksi pemisah &amp; header kolom</span>
+              <input id="csvFileInput" type="file" accept=".csv,.txt" class="hidden" />
+            </label>
+          </div>
+
+          <!-- Checkbox Abaikan Header -->
+          <label class="flex items-center gap-2.5 text-xs font-semibold text-slate-700 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 cursor-pointer select-none">
+            <input id="hasHeader" type="checkbox" checked class="w-4 h-4 accent-spc rounded" />
+            Abaikan baris pertama (Header)
+          </label>
+
+          <!-- BAGIAN PEMETAAN KOLOM (MAPPING) -->
+          <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 space-y-2.5">
+            <div class="flex items-center justify-between">
+              <h2 class="text-xs font-bold text-spc uppercase tracking-wider">Pemetaan Kolom (Mapping)</h2>
+              <button id="btnAutoMap" type="button" class="text-[10px] font-bold text-slate-500 hover:text-spc underline cursor-pointer">Auto-Deteksi</button>
+            </div>
+
+            <div>
+              <label for="mapLine1" class="block text-[11px] font-semibold text-slate-600 mb-1">Baris 1 (Nama / Utama)</label>
+              <select id="mapLine1" class="w-full text-xs border border-slate-300 rounded-lg px-2.5 py-1.5 bg-white text-slate-800 focus:ring-2 focus:ring-spc/30 focus:border-spc focus:outline-none"></select>
+            </div>
+
+            <div>
+              <label for="mapLine2" class="block text-[11px] font-semibold text-slate-600 mb-1">Baris 2 (Sub / Alamat)</label>
+              <select id="mapLine2" class="w-full text-xs border border-slate-300 rounded-lg px-2.5 py-1.5 bg-white text-slate-800 focus:ring-2 focus:ring-spc/30 focus:border-spc focus:outline-none"></select>
+            </div>
+
+            <div>
+              <label for="mapLine3" class="block text-[11px] font-semibold text-slate-600 mb-1">Baris 3 (Keterangan)</label>
+              <select id="mapLine3" class="w-full text-xs border border-slate-300 rounded-lg px-2.5 py-1.5 bg-white text-slate-800 focus:ring-2 focus:ring-spc/30 focus:border-spc focus:outline-none"></select>
+            </div>
+          </div>
+
+          <!-- Teks Default Opsional -->
+          <div class="space-y-2 pt-1">
+            <div>
+              <label for="defaultLine2" class="block text-[11px] font-semibold text-slate-600 mb-1">Teks Default Baris 2 (jika kosong di data):</label>
+              <input id="defaultLine2" type="text" placeholder="Kosongkan jika tidak perlu"
+                class="w-full text-xs border border-slate-300 rounded-lg px-2.5 py-1.5 bg-white text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-spc/30 focus:border-spc" />
+            </div>
+            <div>
+              <label for="defaultLine3" class="block text-[11px] font-semibold text-slate-600 mb-1">Teks Default Baris 3 (jika kosong di data):</label>
+              <input id="defaultLine3" type="text" placeholder="Contoh: Di tempat"
+                class="w-full text-xs border border-slate-300 rounded-lg px-2.5 py-1.5 bg-white text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-spc/30 focus:border-spc" />
+            </div>
+          </div>
+
+          <!-- Ringkasan Statistik -->
+          <div class="bg-gradient-to-r from-spc-soft to-slate-50 border border-spc-border rounded-xl p-3 grid grid-cols-3 gap-2 text-center">
+            <div>
+              <div class="text-[10px] text-slate-500 uppercase font-bold">Total Data</div>
+              <div id="statTotal" class="text-base font-extrabold text-spc">0</div>
+            </div>
+            <div class="border-x border-spc-border">
+              <div class="text-[10px] text-slate-500 uppercase font-bold">Label/Hal</div>
+              <div id="statPerPage" class="text-base font-extrabold text-spc">0</div>
+            </div>
+            <div>
+              <div class="text-[10px] text-slate-500 uppercase font-bold">Halaman</div>
+              <div id="statPages" class="text-base font-extrabold text-blue-600">0</div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ===============================================================
+             TAB 2: KERTAS & LABEL (MODE MANUAL & OTOMATIS)
+             =============================================================== -->
+        <section id="tab-layout" class="tab-panel hidden space-y-4">
+          <!-- Mode Grid -->
+          <div class="p-3 bg-slate-50 border border-slate-200 rounded-xl space-y-2.5">
+            <h2 class="text-xs font-bold uppercase tracking-wider text-spc">Mode Grid</h2>
+            <div class="grid grid-cols-2 gap-1.5">
+              <button type="button" id="btnModeManual" data-mode="manual" class="grid-mode-btn text-[11px] font-bold py-2 px-2 rounded-lg border border-spc bg-spc text-white transition cursor-pointer">
+                Manual (Kunci)
+              </button>
+              <button type="button" id="btnModeAuto" data-mode="auto" class="grid-mode-btn text-[11px] font-bold py-2 px-2 rounded-lg border border-slate-300 bg-white text-slate-600 hover:bg-slate-100 transition cursor-pointer">
+                Otomatis
+              </button>
+            </div>
+
+            <!-- Input Kolom x Baris (Hanya aktif di Mode Manual) -->
+            <div id="manualGridInputs" class="grid grid-cols-2 gap-2.5 pt-1">
+              <div>
+                <label class="block text-[11px] font-semibold text-slate-600 mb-1">Kolom (Ke Samping)</label>
+                <input id="manualCols" type="number" step="1" min="1" max="20" value="4" class="w-full text-xs border border-slate-300 rounded-lg px-2.5 py-2 bg-white text-slate-800 focus:ring-2 focus:ring-spc/30 focus:border-spc focus:outline-none" />
+              </div>
+              <div>
+                <label class="block text-[11px] font-semibold text-slate-600 mb-1">Baris (Ke Bawah)</label>
+                <input id="manualRows" type="number" step="1" min="1" max="40" value="13" class="w-full text-xs border border-slate-300 rounded-lg px-2.5 py-2 bg-white text-slate-800 focus:ring-2 focus:ring-spc/30 focus:border-spc focus:outline-none" />
+              </div>
+            </div>
+
+            <!-- Preset Cepat Jumlah Label -->
+            <div class="flex flex-wrap gap-1.5 pt-1">
+              <button type="button" data-preset-grid="80" class="preset-grid text-[11px] px-2.5 py-1 rounded-lg bg-white text-slate-700 border border-slate-300 font-semibold hover:bg-slate-100 cursor-pointer">80 pcs (5×16)</button>
+              <button type="button" data-preset-grid="68" class="preset-grid text-[11px] px-2.5 py-1 rounded-lg bg-white text-slate-700 border border-slate-300 font-semibold hover:bg-slate-100 cursor-pointer">68 pcs (4×17)</button>
+              <button type="button" data-preset-grid="52" class="preset-grid text-[11px] px-2.5 py-1 rounded-lg bg-spc-soft text-spc border border-spc-border font-bold hover:bg-blue-100 cursor-pointer">52 pcs (4×13)</button>
+            </div>
+          </div>
+
+          <!-- Ukuran Kertas (mm) -->
+          <div class="space-y-2.5">
+            <div class="flex items-center justify-between">
+              <h2 class="text-xs font-bold uppercase tracking-wider text-slate-600">Ukuran Kertas / Kanvas (mm)</h2>
+              <button id="btnSwapPaper" type="button" class="text-[11px] font-bold text-spc hover:underline cursor-pointer">Tukar P / L</button>
+            </div>
+            <div class="grid grid-cols-2 gap-2.5">
+              <div>
+                <label class="block text-[11px] font-semibold text-slate-600 mb-1">Lebar (mm)</label>
+                <input id="paperWidth" type="number" step="1" min="50" value="320" class="w-full text-xs border border-slate-300 rounded-lg px-2.5 py-2 bg-white text-slate-800 focus:ring-2 focus:ring-spc/30 focus:border-spc focus:outline-none" />
+              </div>
+              <div>
+                <label class="block text-[11px] font-semibold text-slate-600 mb-1">Tinggi (mm)</label>
+                <input id="paperHeight" type="number" step="1" min="50" value="480" class="w-full text-xs border border-slate-300 rounded-lg px-2.5 py-2 bg-white text-slate-800 focus:ring-2 focus:ring-spc/30 focus:border-spc focus:outline-none" />
+              </div>
+            </div>
+            <div class="flex flex-wrap gap-1.5">
+              <button type="button" data-preset-paper="320,480" class="preset-paper text-[11px] px-2.5 py-1 rounded-lg bg-spc-soft text-spc border border-spc-border font-bold hover:bg-blue-100 cursor-pointer">A3+ (320×480)</button>
+              <button type="button" data-preset-paper="210,297" class="preset-paper text-[11px] px-2.5 py-1 rounded-lg bg-white text-slate-700 border border-slate-300 font-semibold hover:bg-slate-100 cursor-pointer">A4 (210×297)</button>
+              <button type="button" data-preset-paper="215,330" class="preset-paper text-[11px] px-2.5 py-1 rounded-lg bg-white text-slate-700 border border-slate-300 font-semibold hover:bg-slate-100 cursor-pointer">F4 (215×330)</button>
+            </div>
+          </div>
+
+          <!-- Margin Kertas -->
+          <div class="pt-3 border-t border-slate-200 space-y-2.5">
+            <h2 class="text-xs font-bold uppercase tracking-wider text-slate-600">Margin Kertas (mm)</h2>
+            <div class="grid grid-cols-2 gap-2.5">
+              <div>
+                <label class="block text-[11px] font-semibold text-slate-600 mb-1">Atas (mm)</label>
+                <input id="marginTop" type="number" step="0.5" min="0" value="15" class="w-full text-xs border border-slate-300 rounded-lg px-2.5 py-2 bg-white text-slate-800 focus:ring-2 focus:ring-spc/30 focus:border-spc focus:outline-none" />
+              </div>
+              <div>
+                <label class="block text-[11px] font-semibold text-slate-600 mb-1">Bawah (mm)</label>
+                <input id="marginBottom" type="number" step="0.5" min="0" value="15" class="w-full text-xs border border-slate-300 rounded-lg px-2.5 py-2 bg-white text-slate-800 focus:ring-2 focus:ring-spc/30 focus:border-spc focus:outline-none" />
+              </div>
+              <div>
+                <label class="block text-[11px] font-semibold text-slate-600 mb-1">Kiri (mm)</label>
+                <input id="marginLeft" type="number" step="0.5" min="0" value="10" class="w-full text-xs border border-slate-300 rounded-lg px-2.5 py-2 bg-white text-slate-800 focus:ring-2 focus:ring-spc/30 focus:border-spc focus:outline-none" />
+              </div>
+              <div>
+                <label class="block text-[11px] font-semibold text-slate-600 mb-1">Kanan (mm)</label>
+                <input id="marginRight" type="number" step="0.5" min="0" value="10" class="w-full text-xs border border-slate-300 rounded-lg px-2.5 py-2 bg-white text-slate-800 focus:ring-2 focus:ring-spc/30 focus:border-spc focus:outline-none" />
+              </div>
+            </div>
+          </div>
+
+          <!-- Ukuran Label -->
+          <div class="pt-3 border-t border-slate-200 space-y-2.5">
+            <h2 class="text-xs font-bold uppercase tracking-wider text-slate-600">Ukuran Per Label (mm)</h2>
+            <div class="grid grid-cols-2 gap-2.5">
+              <div>
+                <label class="block text-[11px] font-semibold text-slate-600 mb-1">Lebar Label (mm)</label>
+                <input id="labelWidth" type="number" step="0.5" min="10" value="64" class="w-full text-xs border border-slate-300 rounded-lg px-2.5 py-2 bg-white text-slate-800 focus:ring-2 focus:ring-spc/30 focus:border-spc focus:outline-none" />
+              </div>
+              <div>
+                <label class="block text-[11px] font-semibold text-slate-600 mb-1">Tinggi Label (mm)</label>
+                <input id="labelHeight" type="number" step="0.5" min="10" value="32" class="w-full text-xs border border-slate-300 rounded-lg px-2.5 py-2 bg-white text-slate-800 focus:ring-2 focus:ring-spc/30 focus:border-spc focus:outline-none" />
+              </div>
+            </div>
+            <div class="flex flex-wrap gap-1.5">
+              <button type="button" data-preset-label="59,27" class="preset-label text-[11px] px-2.5 py-1 rounded-lg bg-white text-slate-700 border border-slate-300 font-semibold hover:bg-slate-100 cursor-pointer">59×27 (80 pcs)</button>
+              <button type="button" data-preset-label="64,32" class="preset-label text-[11px] px-2.5 py-1 rounded-lg bg-spc-soft text-spc border border-spc-border font-bold hover:bg-blue-100 cursor-pointer">No. 103 (64×32)</button>
+              <button type="button" data-preset-label="75,38" class="preset-label text-[11px] px-2.5 py-1 rounded-lg bg-white text-slate-700 border border-slate-300 font-semibold hover:bg-slate-100 cursor-pointer">No. 121 (75×38)</button>
+            </div>
+          </div>
+
+          <!-- Jarak Antar Label (Gap) -->
+          <div class="pt-3 border-t border-slate-200 space-y-2.5">
+            <h2 class="text-xs font-bold uppercase tracking-wider text-slate-600">Jarak Antar Label / Gap (mm)</h2>
+            <div class="grid grid-cols-2 gap-2.5">
+              <div>
+                <label class="block text-[11px] font-semibold text-slate-600 mb-1">Horizontal (mm)</label>
+                <input id="gapX" type="number" step="0.1" min="0" value="2" class="w-full text-xs border border-slate-300 rounded-lg px-2.5 py-2 bg-white text-slate-800 focus:ring-2 focus:ring-spc/30 focus:border-spc focus:outline-none" />
+              </div>
+              <div>
+                <label class="block text-[11px] font-semibold text-slate-600 mb-1">Vertikal (mm)</label>
+                <input id="gapY" type="number" step="0.1" min="0" value="2" class="w-full text-xs border border-slate-300 rounded-lg px-2.5 py-2 bg-white text-slate-800 focus:ring-2 focus:ring-spc/30 focus:border-spc focus:outline-none" />
+              </div>
+            </div>
+          </div>
+
+          <!-- Sudut Melengkung & Garis Potong -->
+          <div class="pt-3 border-t border-slate-200 space-y-2.5">
+            <div class="flex items-center justify-between gap-2">
+              <label class="flex items-center gap-2 text-xs font-semibold text-slate-700 cursor-pointer select-none">
+                <input id="enableRoundedCorner" type="checkbox" checked class="w-4 h-4 accent-spc rounded" />
+                Sudut Melengkung (Rounded)
+              </label>
+              <div class="flex items-center gap-1">
+                <input id="cornerRadius" type="number" step="0.5" min="0" max="15" value="2" class="w-14 text-xs text-center border border-slate-300 rounded-lg px-1.5 py-1 bg-white text-slate-800 focus:ring-2 focus:ring-spc/30 focus:border-spc focus:outline-none" />
+                <span class="text-[11px] text-slate-500">mm</span>
+              </div>
+            </div>
+            <label class="flex items-center gap-2.5 text-xs font-semibold text-slate-700 cursor-pointer select-none">
+              <input id="showGuidesPrint" type="checkbox" checked class="w-4 h-4 accent-spc rounded" />
+              Tampilkan garis potong saat cetak
+            </label>
+            <label class="flex items-center gap-2.5 text-xs text-slate-600 cursor-pointer select-none">
+              <input id="showGuidesPreview" type="checkbox" checked class="w-4 h-4 accent-spc rounded" />
+              Tampilkan garis bantu di preview layar
+            </label>
+          </div>
+        </section>
+
+        <!-- ===============================================================
+             TAB 3: TEKS & FONT (TERPISAH PER BARIS 1, 2, 3)
+             =============================================================== -->
+        <section id="tab-text" class="tab-panel hidden space-y-4">
+          <!-- Jenis Font & Perataan -->
+          <div class="space-y-3">
+            <div>
+              <label for="fontFamily" class="block text-xs font-semibold text-slate-700 mb-1">Jenis Font (Global)</label>
+              <select id="fontFamily" class="w-full text-xs border border-slate-300 rounded-lg px-3 py-2 bg-white text-slate-800 focus:ring-2 focus:ring-spc/30 focus:border-spc focus:outline-none">
+                <option value="Arial, Helvetica, sans-serif" selected>Arial (Default)</option>
+                <option value="'Times New Roman', Times, serif">Times New Roman</option>
+                <option value="Calibri, Arial, sans-serif">Calibri</option>
+                <option value="Verdana, Geneva, sans-serif">Verdana</option>
+                <option value="Tahoma, Geneva, sans-serif">Tahoma</option>
+                <option value="Georgia, serif">Georgia</option>
+                <option value="'Courier New', Courier, monospace">Courier New</option>
+              </select>
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Perataan Teks</label>
+              <div class="grid grid-cols-3 border border-slate-300 rounded-xl overflow-hidden">
+                <button type="button" data-align="left" class="align-btn py-1.5 text-xs font-bold bg-white hover:bg-slate-100 text-slate-600 cursor-pointer transition">Kiri</button>
+                <button type="button" data-align="center" class="align-btn py-1.5 text-xs font-bold bg-spc text-white cursor-pointer transition">Tengah</button>
+                <button type="button" data-align="right" class="align-btn py-1.5 text-xs font-bold bg-white hover:bg-slate-100 text-slate-600 cursor-pointer transition">Kanan</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Pengaturan Baris 1 -->
+          <div class="p-3 bg-slate-50 border border-slate-200 rounded-xl space-y-2.5">
+            <div class="flex items-center justify-between">
+              <h3 class="text-xs font-bold text-spc">Baris 1 (Nama / Utama)</h3>
+              <input id="line1Color" type="color" value="#000000" title="Warna Baris 1" class="w-7 h-6 rounded border border-slate-300 bg-white cursor-pointer" />
+            </div>
+            <div class="grid grid-cols-2 gap-2.5 items-end">
+              <div>
+                <label class="block text-[11px] font-semibold text-slate-600 mb-1">Ukuran (pt)</label>
+                <input id="line1Size" type="number" step="0.5" min="6" max="48" value="13" class="w-full text-xs border border-slate-300 rounded-lg px-2.5 py-1.5 bg-white text-slate-800 focus:ring-2 focus:ring-spc/30 focus:border-spc focus:outline-none" />
+              </div>
+              <div class="flex items-center gap-2">
+                <label class="flex items-center justify-center gap-1.5 flex-1 px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-xs font-bold text-slate-700 cursor-pointer select-none">
+                  <input id="line1Bold" type="checkbox" checked class="accent-spc" />
+                  B
+                </label>
+                <label class="flex items-center justify-center gap-1.5 flex-1 px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-xs italic font-serif text-slate-700 cursor-pointer select-none">
+                  <input id="line1Italic" type="checkbox" class="accent-spc" />
+                  I
+                </label>
+              </div>
+            </div>
+          </div>
+
+          <!-- Pengaturan Baris 2 -->
+          <div class="p-3 bg-slate-50 border border-slate-200 rounded-xl space-y-2.5">
+            <div class="flex items-center justify-between">
+              <h3 class="text-xs font-bold text-spc">Baris 2 (Sub / Alamat)</h3>
+              <input id="line2Color" type="color" value="#1e293b" title="Warna Baris 2" class="w-7 h-6 rounded border border-slate-300 bg-white cursor-pointer" />
+            </div>
+            <div class="grid grid-cols-2 gap-2.5 items-end">
+              <div>
+                <label class="block text-[11px] font-semibold text-slate-600 mb-1">Ukuran (pt)</label>
+                <input id="line2Size" type="number" step="0.5" min="6" max="36" value="10" class="w-full text-xs border border-slate-300 rounded-lg px-2.5 py-1.5 bg-white text-slate-800 focus:ring-2 focus:ring-spc/30 focus:border-spc focus:outline-none" />
+              </div>
+              <div class="flex items-center gap-2">
+                <label class="flex items-center justify-center gap-1.5 flex-1 px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-xs font-bold text-slate-700 cursor-pointer select-none">
+                  <input id="line2Bold" type="checkbox" class="accent-spc" />
+                  B
+                </label>
+                <label class="flex items-center justify-center gap-1.5 flex-1 px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-xs italic font-serif text-slate-700 cursor-pointer select-none">
+                  <input id="line2Italic" type="checkbox" class="accent-spc" />
+                  I
+                </label>
+              </div>
+            </div>
+          </div>
+
+          <!-- Pengaturan Baris 3 -->
+          <div class="p-3 bg-slate-50 border border-slate-200 rounded-xl space-y-2.5">
+            <div class="flex items-center justify-between">
+              <h3 class="text-xs font-bold text-spc">Baris 3 (Keterangan)</h3>
+              <input id="line3Color" type="color" value="#334155" title="Warna Baris 3" class="w-7 h-6 rounded border border-slate-300 bg-white cursor-pointer" />
+            </div>
+            <div class="grid grid-cols-2 gap-2.5 items-end">
+              <div>
+                <label class="block text-[11px] font-semibold text-slate-600 mb-1">Ukuran (pt)</label>
+                <input id="line3Size" type="number" step="0.5" min="6" max="36" value="9.5" class="w-full text-xs border border-slate-300 rounded-lg px-2.5 py-1.5 bg-white text-slate-800 focus:ring-2 focus:ring-spc/30 focus:border-spc focus:outline-none" />
+              </div>
+              <div class="flex items-center gap-2">
+                <label class="flex items-center justify-center gap-1.5 flex-1 px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-xs font-bold text-slate-700 cursor-pointer select-none">
+                  <input id="line3Bold" type="checkbox" class="accent-spc" />
+                  B
+                </label>
+                <label class="flex items-center justify-center gap-1.5 flex-1 px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-xs italic font-serif text-slate-700 cursor-pointer select-none">
+                  <input id="line3Italic" type="checkbox" class="accent-spc" />
+                  I
+                </label>
+              </div>
+            </div>
+          </div>
+
+          <!-- Jarak Antar Baris & Line Height -->
+          <div class="grid grid-cols-2 gap-2.5 pt-1">
+            <div>
+              <label for="lineGap" class="block text-[11px] font-semibold text-slate-600 mb-1">Jarak Antar Baris (mm)</label>
+              <input id="lineGap" type="number" step="0.2" min="0" max="15" value="1.2" class="w-full text-xs border border-slate-300 rounded-lg px-2.5 py-2 bg-white text-slate-800 focus:ring-2 focus:ring-spc/30 focus:border-spc focus:outline-none" />
+            </div>
+            <div>
+              <label for="lineHeight" class="block text-[11px] font-semibold text-slate-600 mb-1">Line Height</label>
+              <input id="lineHeight" type="number" step="0.05" min="0.8" max="2.5" value="1.2" class="w-full text-xs border border-slate-300 rounded-lg px-2.5 py-2 bg-white text-slate-800 focus:ring-2 focus:ring-spc/30 focus:border-spc focus:outline-none" />
+            </div>
+          </div>
+        </section>
+
+      </div>
+
+      <!-- Catatan Cetak -->
+      <div class="p-3 bg-amber-50 border-t border-amber-200 text-[11px] text-amber-900 leading-relaxed shrink-0">
+        <strong><i class="fa-solid fa-circle-info mr-1 text-amber-600"></i>Catatan Cetak:</strong> Di jendela Print browser, pilih <em>Margins:</em> <strong>None</strong> dan <em>Scale:</em> <strong>100% / Default</strong> agar ukuran 320×480 mm tetap presisi.
+      </div>
+    </aside>
+
+    <!-- AREA PREVIEW KANVAS (Kanan) -->
+    <main class="preview-viewport flex-1 overflow-auto bg-[#e9eff8] relative">
+      <div id="previewStage" class="preview-stage">
+        <!-- Halaman-halaman label di-render di sini -->
+      </div>
+    </main>
+
+  </div>
+
+  <!-- =====================================================================
+       LOGIKA JAVASCRIPT
+       ===================================================================== -->
+  <script>
+    (function () {
+      'use strict';
+
+      // Contoh data default sesuai format Excel pengguna (No;Nama (Baris 1);Baris 2;Keterangan (Baris 3))
+      const SAMPLE_DATA = [
+        'No;Nama (Baris 1);Baris 2;Keterangan (Baris 3)',
+        '1;Om Andriawan;;Di tempat',
+        '2;Om Yoyok;;Di tempat',
+        '3;Ibu Sulinah;;Di tempat',
+        '4;Budhe Eni;;Di tempat',
+        '5;Budhe Susilowati;;Di tempat',
+        '6;Tante Tari;;Di tempat',
+        '7;Tante Susi;;Di tempat',
+        '8;Om Hari;;Di tempat',
+        '9;Budhe Yuyun;;Di tempat',
+        '10;Budhe Semi;;Di tempat',
+        '29;Bu Tiwi;Karanggayam Teratai;Di tempat',
+        '30;Ibu Har;Karanggayam Teratai;Di tempat',
+        '31;Mar;Karanggayam Teratai;Di tempat',
+        '32;Vionita;;Di tempat',
+        '33;Kiki Ambengan;;Di tempat',
+        '34;Debby Susanto;;Di tempat',
+        '35;Bapak Nova Ediyanto;Quadra Surabaya;Di tempat',
+        '36;Bapak Hendrik Fransisda;Quadra Surabaya;Di tempat',
+        '37;Bapak Cahyadi Saputra Hidayat;Quadra Surabaya;Di tempat',
+        '38;Bapak Ari Febrianto;Quadra Surabaya;Di tempat',
+        '39;Ibu Catharina Dian;Quadra Surabaya;Di tempat',
+        '40;Ibu Prihandini Sari;Roman Surabaya;Di tempat',
+        '41;Bapak Joko Wahyudi;Roman Surabaya;Di tempat',
+        '42;Ibu Riski Wahyu Lestari;Roman Surabaya;Di tempat',
+        '43;Bapak Agus Roman;Roman Surabaya;Di tempat'
+      ].join('\n');
+
+      // Referensi Elemen DOM
+      const el = {
+        dataInput: document.getElementById('dataInput'),
+        dataBadge: document.getElementById('dataBadge'),
+        delimiter: document.getElementById('delimiter'),
+        hasHeader: document.getElementById('hasHeader'),
+        mapLine1: document.getElementById('mapLine1'),
+        mapLine2: document.getElementById('mapLine2'),
+        mapLine3: document.getElementById('mapLine3'),
+        defaultLine2: document.getElementById('defaultLine2'),
+        defaultLine3: document.getElementById('defaultLine3'),
+        btnSampleData: document.getElementById('btnSampleData'),
+        btnClearData: document.getElementById('btnClearData'),
+        btnAutoMap: document.getElementById('btnAutoMap'),
+        csvFileInput: document.getElementById('csvFileInput'),
+        btnModeManual: document.getElementById('btnModeManual'),
+        btnModeAuto: document.getElementById('btnModeAuto'),
+        manualGridInputs: document.getElementById('manualGridInputs'),
+        manualCols: document.getElementById('manualCols'),
+        manualRows: document.getElementById('manualRows'),
+        paperWidth: document.getElementById('paperWidth'),
+        paperHeight: document.getElementById('paperHeight'),
+        btnSwapPaper: document.getElementById('btnSwapPaper'),
+        marginTop: document.getElementById('marginTop'),
+        marginBottom: document.getElementById('marginBottom'),
+        marginLeft: document.getElementById('marginLeft'),
+        marginRight: document.getElementById('marginRight'),
+        labelWidth: document.getElementById('labelWidth'),
+        labelHeight: document.getElementById('labelHeight'),
+        gapX: document.getElementById('gapX'),
+        gapY: document.getElementById('gapY'),
+        enableRoundedCorner: document.getElementById('enableRoundedCorner'),
+        cornerRadius: document.getElementById('cornerRadius'),
+        showGuidesPrint: document.getElementById('showGuidesPrint'),
+        showGuidesPreview: document.getElementById('showGuidesPreview'),
+
+        fontFamily: document.getElementById('fontFamily'),
+        line1Size: document.getElementById('line1Size'),
+        line1Bold: document.getElementById('line1Bold'),
+        line1Italic: document.getElementById('line1Italic'),
+        line1Color: document.getElementById('line1Color'),
+        line2Size: document.getElementById('line2Size'),
+        line2Bold: document.getElementById('line2Bold'),
+        line2Italic: document.getElementById('line2Italic'),
+        line2Color: document.getElementById('line2Color'),
+        line3Size: document.getElementById('line3Size'),
+        line3Bold: document.getElementById('line3Bold'),
+        line3Italic: document.getElementById('line3Italic'),
+        line3Color: document.getElementById('line3Color'),
+        lineGap: document.getElementById('lineGap'),
+        lineHeight: document.getElementById('lineHeight'),
+
+        zoomSlider: document.getElementById('zoomSlider'),
+        zoomLabel: document.getElementById('zoomLabel'),
+        btnZoomIn: document.getElementById('btnZoomIn'),
+        btnZoomOut: document.getElementById('btnZoomOut'),
+        btnZoom100: document.getElementById('btnZoom100'),
+        btnZoomFit: document.getElementById('btnZoomFit'),
+        btnPrint: document.getElementById('btnPrint'),
+
+        statTotal: document.getElementById('statTotal'),
+        statPerPage: document.getElementById('statPerPage'),
+        statPages: document.getElementById('statPages'),
+        statTotalTop: document.getElementById('statTotalTop'),
+        statPerPageTop: document.getElementById('statPerPageTop'),
+        statGridTop: document.getElementById('statGridTop'),
+        statPagesTop: document.getElementById('statPagesTop'),
+
+        previewStage: document.getElementById('previewStage'),
+        previewViewport: document.querySelector('.preview-viewport'),
+        dynamicPrintStyle: document.getElementById('dynamic-print-style')
+      };
+
+      let currentAlign = 'center';
+      let currentGridMode = 'manual';
+      let currentZoom = 0.4;
+      let lastColumnCount = 0;
+
+      // Dapatkan karakter pemisah kolom
+      function getDelimiterChar() {
+        switch (el.delimiter.value) {
+          case 'comma': return ',';
+          case 'semicolon': return ';';
+          case 'pipe': return '|';
+          default: return '\t';
+        }
+      }
+
+      // Ambil baris-baris mentah yang tidak kosong
+      function getNonEmptyLines() {
+        return el.dataInput.value
+          .split(/\r?\n/)
+          .map((line) => line.replace(/\r/g, ''))
+          .filter((line) => line.trim().length > 0);
+      }
+
+      // Deteksi kolom dan isi ulang dropdown Pemetaan Kolom
+      function refreshColumnMapping(forceAutoMap = false) {
+        const lines = getNonEmptyLines();
+        const delim = getDelimiterChar();
+        const hasHeader = el.hasHeader.checked;
+
+        let maxCols = 0;
+        const sampleRows = lines.slice(0, 10).map((line) => line.split(delim));
+        sampleRows.forEach((cols) => {
+          if (cols.length > maxCols) maxCols = cols.length;
+        });
+
+        const headerCols = (hasHeader && lines.length > 0) ? lines[0].split(delim) : [];
+        const columnLabels = [];
+        for (let i = 0; i < Math.max(1, maxCols); i++) {
+          const rawName = (headerCols[i] || '').trim();
+          const label = (hasHeader && rawName) ? `Kolom ${i + 1}: ${rawName}` : `Kolom ${i + 1}`;
+          columnLabels.push({ index: i, label, rawName: rawName.toLowerCase() });
+        }
+
+        const prev1 = el.mapLine1.value;
+        const prev2 = el.mapLine2.value;
+        const prev3 = el.mapLine3.value;
+
+        function populateSelect(selectEl, includeNone) {
+          selectEl.innerHTML = '';
+          if (includeNone) {
+            const optNone = document.createElement('option');
+            optNone.value = '-1';
+            optNone.textContent = '— Tidak Ditampilkan —';
+            selectEl.appendChild(optNone);
+          }
+          columnLabels.forEach((col) => {
+            const opt = document.createElement('option');
+            opt.value = String(col.index);
+            opt.textContent = col.label;
+            selectEl.appendChild(opt);
+          });
+        }
+
+        populateSelect(el.mapLine1, false);
+        populateSelect(el.mapLine2, true);
+        populateSelect(el.mapLine3, true);
+
+        const shouldAutoMap = forceAutoMap || lastColumnCount !== maxCols || prev1 === '';
+        lastColumnCount = maxCols;
+
+        if (shouldAutoMap) {
+          if (maxCols >= 4) {
+            el.mapLine1.value = '1';
+            el.mapLine2.value = '2';
+            el.mapLine3.value = '3';
+          } else if (maxCols === 3) {
+            el.mapLine1.value = '0';
+            el.mapLine2.value = '1';
+            el.mapLine3.value = '2';
+          } else if (maxCols === 2) {
+            el.mapLine1.value = '0';
+            el.mapLine2.value = '1';
+            el.mapLine3.value = '-1';
+          } else {
+            el.mapLine1.value = '0';
+            el.mapLine2.value = '-1';
+            el.mapLine3.value = '-1';
+          }
+        } else {
+          el.mapLine1.value = parseInt(prev1, 10) < maxCols ? prev1 : '0';
+          el.mapLine2.value = (prev2 === '-1' || parseInt(prev2, 10) < maxCols) ? prev2 : '-1';
+          el.mapLine3.value = (prev3 === '-1' || parseInt(prev3, 10) < maxCols) ? prev3 : '-1';
+        }
+      }
+
+      // Parse seluruh record berdasarkan mapping kolom aktif
+      function parseRecords() {
+        const lines = getNonEmptyLines();
+        if (lines.length === 0) return [];
+
+        const delim = getDelimiterChar();
+        const startRow = el.hasHeader.checked ? 1 : 0;
+
+        const idx1 = parseInt(el.mapLine1.value, 10);
+        const idx2 = parseInt(el.mapLine2.value, 10);
+        const idx3 = parseInt(el.mapLine3.value, 10);
+
+        const def2 = el.defaultLine2.value.trim();
+        const def3 = el.defaultLine3.value.trim();
+
+        const records = [];
+        for (let i = startRow; i < lines.length; i++) {
+          const cols = lines[i].split(delim);
+
+          const line1 = (idx1 >= 0 && cols[idx1] !== undefined) ? cols[idx1].trim() : '';
+          let line2 = '';
+          let line3 = '';
+
+          if (idx2 >= 0) {
+            const val2 = (cols[idx2] !== undefined) ? cols[idx2].trim() : '';
+            line2 = val2 || def2;
+          }
+          if (idx3 >= 0) {
+            const val3 = (cols[idx3] !== undefined) ? cols[idx3].trim() : '';
+            line3 = val3 || def3;
+          }
+
+          if (!line1 && !line2 && !line3) continue;
+          records.push({ line1, line2, line3 });
+        }
+
+        return records;
+      }
+
+      // Terapkan Variabel CSS & Aturan Cetak Dinamis
+      function applyStylesAndLayout() {
+        const pwMm = Math.max(50, parseFloat(el.paperWidth.value) || 320);
+        const phMm = Math.max(50, parseFloat(el.paperHeight.value) || 480);
+        const mtMm = Math.max(0, parseFloat(el.marginTop.value) || 0);
+        const mrMm = Math.max(0, parseFloat(el.marginRight.value) || 0);
+        const mbMm = Math.max(0, parseFloat(el.marginBottom.value) || 0);
+        const mlMm = Math.max(0, parseFloat(el.marginLeft.value) || 0);
+
+        const lwMm = Math.max(10, parseFloat(el.labelWidth.value) || 64);
+        const lhMm = Math.max(10, parseFloat(el.labelHeight.value) || 32);
+        const gxMm = Math.max(0, parseFloat(el.gapX.value) || 0);
+        const gyMm = Math.max(0, parseFloat(el.gapY.value) || 0);
+
+        let cols, rows;
+        if (currentGridMode === 'manual') {
+          cols = Math.max(1, parseInt(el.manualCols.value, 10) || 4);
+          rows = Math.max(1, parseInt(el.manualRows.value, 10) || 13);
+        } else {
+          const availW = pwMm - mlMm - mrMm;
+          const availH = phMm - mtMm - mbMm;
+          cols = Math.max(1, Math.floor((availW + gxMm) / (lwMm + gxMm)));
+          rows = Math.max(1, Math.floor((availH + gyMm) / (lhMm + gyMm)));
+        }
+        const perPage = cols * rows;
+
+        const radiusMm = el.enableRoundedCorner.checked ? Math.max(0, parseFloat(el.cornerRadius.value) || 0) : 0;
+
+        const root = document.documentElement.style;
+        root.setProperty('--page-width', `${pwMm}mm`);
+        root.setProperty('--page-height', `${phMm}mm`);
+        root.setProperty('--margin-top', `${mtMm}mm`);
+        root.setProperty('--margin-right', `${mrMm}mm`);
+        root.setProperty('--margin-bottom', `${mbMm}mm`);
+        root.setProperty('--margin-left', `${mlMm}mm`);
+        root.setProperty('--label-width', `${lwMm}mm`);
+        root.setProperty('--label-height', `${lhMm}mm`);
+        root.setProperty('--gap-x', `${gxMm}mm`);
+        root.setProperty('--gap-y', `${gyMm}mm`);
+        root.setProperty('--cols', cols);
+        root.setProperty('--label-radius', `${radiusMm}mm`);
+
+        root.setProperty('--font-family', el.fontFamily.value);
+        root.setProperty('--text-align', currentAlign);
+
+        root.setProperty('--line1-size', `${parseFloat(el.line1Size.value) || 13}pt`);
+        root.setProperty('--line1-weight', el.line1Bold.checked ? '700' : '400');
+        root.setProperty('--line1-style', el.line1Italic.checked ? 'italic' : 'normal');
+        root.setProperty('--line1-color', el.line1Color.value);
+
+        root.setProperty('--line2-size', `${parseFloat(el.line2Size.value) || 10}pt`);
+        root.setProperty('--line2-weight', el.line2Bold.checked ? '700' : '400');
+        root.setProperty('--line2-style', el.line2Italic.checked ? 'italic' : 'normal');
+        root.setProperty('--line2-color', el.line2Color.value);
+
+        root.setProperty('--line3-size', `${parseFloat(el.line3Size.value) || 9.5}pt`);
+        root.setProperty('--line3-weight', el.line3Bold.checked ? '700' : '400');
+        root.setProperty('--line3-style', el.line3Italic.checked ? 'italic' : 'normal');
+        root.setProperty('--line3-color', el.line3Color.value);
+
+        root.setProperty('--line-gap', `${Math.max(0, parseFloat(el.lineGap.value) || 0)}mm`);
+        root.setProperty('--line-height', `${Math.max(0.8, parseFloat(el.lineHeight.value) || 1.2)}`);
+
+        el.dynamicPrintStyle.textContent = `
+          @media print {
+            @page {
+              size: ${pwMm}mm ${phMm}mm;
+              margin: 0;
+            }
+          }
+        `;
+
+        document.body.classList.toggle('with-print-guides', el.showGuidesPrint.checked);
+        document.body.classList.toggle('no-print-guides', !el.showGuidesPrint.checked);
+        el.previewStage.classList.toggle('hide-preview-guides', !el.showGuidesPreview.checked);
+
+        return { cols, rows, perPage, pwMm, phMm };
+      }
+
+      // Render Halaman Preview
+      function render() {
+        const layout = applyStylesAndLayout();
+        const records = parseRecords();
+        const totalData = records.length;
+        const totalPages = Math.max(1, Math.ceil(totalData / layout.perPage));
+
+        el.dataBadge.textContent = `${totalData} data`;
+        el.statTotal.textContent = totalData;
+        el.statPerPage.textContent = layout.perPage;
+        el.statPages.textContent = totalData === 0 ? 0 : totalPages;
+
+        el.statTotalTop.textContent = totalData;
+        el.statPerPageTop.textContent = layout.perPage;
+        el.statGridTop.textContent = `${layout.cols}×${layout.rows}`;
+        el.statPagesTop.textContent = totalData === 0 ? 0 : totalPages;
+
+        el.previewStage.innerHTML = '';
+
+        for (let p = 0; p < totalPages; p++) {
+          const wrapper = document.createElement('div');
+          wrapper.className = 'page-scale-wrapper';
+
+          const badge = document.createElement('div');
+          badge.className = 'page-badge no-print';
+          badge.textContent = `Halaman ${p + 1} dari ${totalPages} • ${layout.pwMm} × ${layout.phMm} mm (${layout.cols} × ${layout.rows} = ${layout.perPage} label)`;
+          wrapper.appendChild(badge);
+
+          const sheet = document.createElement('div');
+          sheet.className = 'sheet-page';
+
+          const startIdx = p * layout.perPage;
+          for (let i = 0; i < layout.perPage; i++) {
+            const rec = records[startIdx + i];
+            const cell = document.createElement('div');
+            cell.className = 'label-cell';
+
+            if (rec) {
+              if (rec.line1) {
+                const l1 = document.createElement('div');
+                l1.className = 'label-line-1';
+                l1.textContent = rec.line1;
+                cell.appendChild(l1);
+              }
+              if (rec.line2) {
+                const l2 = document.createElement('div');
+                l2.className = 'label-line-2';
+                l2.textContent = rec.line2;
+                cell.appendChild(l2);
+              }
+              if (rec.line3) {
+                const l3 = document.createElement('div');
+                l3.className = 'label-line-3';
+                l3.textContent = rec.line3;
+                cell.appendChild(l3);
+              }
+            } else {
+              cell.classList.add('empty-slot');
+            }
+
+            sheet.appendChild(cell);
+          }
+
+          wrapper.appendChild(sheet);
+          el.previewStage.appendChild(wrapper);
+        }
+
+        applyZoom(currentZoom);
+      }
+
+      // Kontrol Zoom
+      function applyZoom(zoomDecimal) {
+        currentZoom = Math.min(1.5, Math.max(0.15, zoomDecimal));
+        const pct = Math.round(currentZoom * 100);
+        el.zoomSlider.value = pct;
+        el.zoomLabel.textContent = `${pct}%`;
+
+        const pwPx = (parseFloat(el.paperWidth.value) || 320) * 3.7795;
+        const phPx = (parseFloat(el.paperHeight.value) || 480) * 3.7795;
+
+        el.previewStage.querySelectorAll('.page-scale-wrapper').forEach((w) => {
+          w.style.transform = `scale(${currentZoom})`;
+          const extraHeight = (phPx + 42) * (1 - currentZoom);
+          w.style.marginBottom = `-${extraHeight}px`;
+          w.style.width = `${pwPx}px`;
+        });
+      }
+
+      function fitToScreen() {
+        const vw = el.previewViewport.clientWidth - 64;
+        const pwPx = (parseFloat(el.paperWidth.value) || 320) * 3.7795;
+        if (vw > 0 && pwPx > 0) {
+          applyZoom(Math.min(1, vw / pwPx));
+        }
+      }
+
+      // Toggle Mode Grid (Manual vs Otomatis)
+      function setGridMode(mode) {
+        currentGridMode = mode;
+        const isManual = mode === 'manual';
+        el.manualGridInputs.classList.toggle('opacity-40', !isManual);
+        el.manualCols.disabled = !isManual;
+        el.manualRows.disabled = !isManual;
+
+        el.btnModeManual.classList.toggle('bg-spc', isManual);
+        el.btnModeManual.classList.toggle('text-white', isManual);
+        el.btnModeManual.classList.toggle('border-spc', isManual);
+        el.btnModeManual.classList.toggle('bg-white', !isManual);
+        el.btnModeManual.classList.toggle('text-slate-600', !isManual);
+        el.btnModeManual.classList.toggle('border-slate-300', !isManual);
+
+        el.btnModeAuto.classList.toggle('bg-spc', !isManual);
+        el.btnModeAuto.classList.toggle('text-white', !isManual);
+        el.btnModeAuto.classList.toggle('border-spc', !isManual);
+        el.btnModeAuto.classList.toggle('bg-white', isManual);
+        el.btnModeAuto.classList.toggle('text-slate-600', isManual);
+        el.btnModeAuto.classList.toggle('border-slate-300', isManual);
+        render();
+      }
+
+      el.btnModeManual.addEventListener('click', () => setGridMode('manual'));
+      el.btnModeAuto.addEventListener('click', () => setGridMode('auto'));
+
+      // Navigasi Tab Sidebar
+      document.querySelectorAll('.tab-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const targetId = btn.dataset.tab;
+          document.querySelectorAll('.tab-btn').forEach((b) => {
+            b.classList.remove('active');
+            b.classList.add('text-slate-500');
+          });
+          btn.classList.add('active');
+          btn.classList.remove('text-slate-500');
+
+          document.querySelectorAll('.tab-panel').forEach((panel) => {
+            panel.classList.toggle('hidden', panel.id !== targetId);
+          });
+        });
+      });
+
+      // Tombol Perataan Teks
+      document.querySelectorAll('.align-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          currentAlign = btn.dataset.align;
+          document.querySelectorAll('.align-btn').forEach((b) => {
+            const isActive = b.dataset.align === currentAlign;
+            b.classList.toggle('bg-spc', isActive);
+            b.classList.toggle('text-white', isActive);
+            b.classList.toggle('bg-white', !isActive);
+            b.classList.toggle('text-slate-600', !isActive);
+          });
+          render();
+        });
+      });
+
+      // Preset Ukuran Kertas
+      document.querySelectorAll('.preset-paper').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const [w, h] = btn.dataset.presetPaper.split(',');
+          el.paperWidth.value = w;
+          el.paperHeight.value = h;
+          render();
+          fitToScreen();
+        });
+      });
+
+      // Preset Cepat Jumlah Label (80 / 68 / 52 pcs)
+      document.querySelectorAll('.preset-grid').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const preset = btn.dataset.presetGrid;
+          setGridMode('manual');
+          el.paperWidth.value = 320;
+          el.paperHeight.value = 480;
+          if (preset === '80') {
+            el.manualCols.value = 5;
+            el.manualRows.value = 16;
+            el.labelWidth.value = 59;
+            el.labelHeight.value = 27;
+            el.marginTop.value = 15;
+            el.marginBottom.value = 15;
+            el.marginLeft.value = 10;
+            el.marginRight.value = 10;
+            el.gapX.value = 1.5;
+            el.gapY.value = 1.5;
+          } else if (preset === '68') {
+            el.manualCols.value = 4;
+            el.manualRows.value = 17;
+            el.labelWidth.value = 64;
+            el.labelHeight.value = 25;
+            el.marginTop.value = 12;
+            el.marginBottom.value = 12;
+            el.marginLeft.value = 10;
+            el.marginRight.value = 10;
+            el.gapX.value = 2;
+            el.gapY.value = 2;
+          } else if (preset === '52') {
+            el.manualCols.value = 4;
+            el.manualRows.value = 13;
+            el.labelWidth.value = 64;
+            el.labelHeight.value = 32;
+            el.marginTop.value = 15;
+            el.marginBottom.value = 15;
+            el.marginLeft.value = 10;
+            el.marginRight.value = 10;
+            el.gapX.value = 2;
+            el.gapY.value = 2;
+          }
+          render();
+          fitToScreen();
+        });
+      });
+
+      document.querySelectorAll('.preset-label').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const [w, h] = btn.dataset.presetLabel.split(',');
+          el.labelWidth.value = w;
+          el.labelHeight.value = h;
+          render();
+        });
+      });
+
+      el.btnSwapPaper.addEventListener('click', () => {
+        const tmp = el.paperWidth.value;
+        el.paperWidth.value = el.paperHeight.value;
+        el.paperHeight.value = tmp;
+        render();
+        fitToScreen();
+      });
+
+      // Tombol Data Contoh, Kosongkan & Auto-Deteksi
+      el.btnSampleData.addEventListener('click', () => {
+        el.delimiter.value = 'semicolon';
+        el.hasHeader.checked = true;
+        el.dataInput.value = SAMPLE_DATA;
+        refreshColumnMapping(true);
+        render();
+      });
+
+      el.btnClearData.addEventListener('click', () => {
+        el.dataInput.value = '';
+        refreshColumnMapping(true);
+        render();
+      });
+
+      el.btnAutoMap.addEventListener('click', () => {
+        refreshColumnMapping(true);
+        render();
+      });
+
+      // Upload CSV
+      el.csvFileInput.addEventListener('change', (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          const text = (ev.target.result || '').trim();
+          const firstLine = text.split(/\r?\n/)[0] || '';
+          if (firstLine.includes('\t')) el.delimiter.value = 'tab';
+          else if (firstLine.includes(';')) el.delimiter.value = 'semicolon';
+          else if (firstLine.includes('|')) el.delimiter.value = 'pipe';
+          else if (firstLine.includes(',')) el.delimiter.value = 'comma';
+
+          el.dataInput.value = text;
+          refreshColumnMapping(true);
+          render();
+        };
+        reader.readAsText(file);
+        e.target.value = '';
+      });
+
+      // Zoom & Print
+      el.zoomSlider.addEventListener('input', () => applyZoom(parseInt(el.zoomSlider.value, 10) / 100));
+      el.btnZoomIn.addEventListener('click', () => applyZoom(currentZoom + 0.1));
+      el.btnZoomOut.addEventListener('click', () => applyZoom(currentZoom - 0.1));
+      el.btnZoom100.addEventListener('click', () => applyZoom(1));
+      el.btnZoomFit.addEventListener('click', fitToScreen);
+      el.btnPrint.addEventListener('click', () => window.print());
+
+      // Listener yang memengaruhi daftar kolom
+      [el.dataInput, el.delimiter, el.hasHeader].forEach((input) => {
+        input.addEventListener('input', () => {
+          refreshColumnMapping(false);
+          render();
+        });
+        input.addEventListener('change', () => {
+          refreshColumnMapping(input === el.delimiter || input === el.hasHeader);
+          render();
+        });
+      });
+
+      // Listener render real-time lainnya
+      const renderInputs = [
+        el.mapLine1, el.mapLine2, el.mapLine3,
+        el.defaultLine2, el.defaultLine3,
+        el.manualCols, el.manualRows,
+        el.paperWidth, el.paperHeight,
+        el.marginTop, el.marginBottom, el.marginLeft, el.marginRight,
+        el.labelWidth, el.labelHeight, el.gapX, el.gapY,
+        el.enableRoundedCorner, el.cornerRadius,
+        el.showGuidesPrint, el.showGuidesPreview,
+        el.fontFamily,
+        el.line1Size, el.line1Bold, el.line1Italic, el.line1Color,
+        el.line2Size, el.line2Bold, el.line2Italic, el.line2Color,
+        el.line3Size, el.line3Bold, el.line3Italic, el.line3Color,
+        el.lineGap, el.lineHeight
+      ];
+
+      renderInputs.forEach((input) => {
+        input.addEventListener('input', render);
+        input.addEventListener('change', render);
+      });
+
+      // Inisialisasi awal
+      window.addEventListener('load', () => {
+        el.dataInput.value = SAMPLE_DATA;
+        refreshColumnMapping(true);
+        render();
+        setTimeout(fitToScreen, 80);
+      });
+
+      window.addEventListener('resize', fitToScreen);
+    })();
+  </script>
+</body>
+</html>
